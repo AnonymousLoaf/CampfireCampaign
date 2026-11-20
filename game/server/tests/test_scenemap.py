@@ -319,3 +319,15 @@ def test_a_fight_brings_a_split_party_back_together():
         v = host.get(f"/api/games/{gid}/view").json()
         assert [m["title"] for m in v["scene_maps"]] == ["Chapel"]
         assert sorted(m for m in v["scene_maps"][0]["members"]) == ["Codrina", "Sevro"]
+
+
+def test_players_cant_pick_enemy_red_or_npc_grey():
+    from app.rules import character as ch
+
+    assert ch.reserved_color("#c0392b") and ch.reserved_color("#b33a3a")  # enemy red
+    assert ch.reserved_color("#7f8c8d") and ch.reserved_color("#8a8272")  # NPC grey
+    for ok in ("#ca6f1e", "#5b8fd1", "#c2185b", "#229954", "#c9a227"):
+        assert ch.reserved_color(ok) is None
+    with pytest.raises(ch.RulesError):
+        ch.check_color("#aa2222")
+    assert ch.check_color(None) == "#c9a227"

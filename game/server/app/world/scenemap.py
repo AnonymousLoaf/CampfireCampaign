@@ -212,7 +212,7 @@ def view(sm: dict, party: list[tuple[str, dict]], viewer_char: str | None) -> di
             tokens.append({"id": f"npc-{i}", "name": n["name"], "kind": "monster" if n["hostile"] else "npc", "character_id": None,
                            "x": n["x"], "y": n["y"], "hp": None, "hp_max": None, "hp_state": "healthy", "ac": None,
                            "conditions": [], "speed": 30, "size": 1,
-                           "color": "#b03a2e" if n["hostile"] else "#5a7d9a"})
+                           "color": "#b33a3a" if n["hostile"] else "#8a8272"})
     return {"title": sm.get("title", ""), "terrain": sm["terrain"], "grid": {"w": w, "h": sm["h"]}, "cells": cells,
             "props": [], "difficult": bm.DIFFICULT_NAMES.get(sm["terrain"], "difficult terrain"),
             "labels": [f for f in sm.get("features", []) if known(f["x"], f["y"])], "dim": dim,

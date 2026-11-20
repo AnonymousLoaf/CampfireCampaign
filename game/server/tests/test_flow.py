@@ -13,7 +13,7 @@ from app.main import app  # noqa: E402
 
 FIGHTER = {"name": "Brakka", "race": "dwarf", "subrace": "hill-dwarf", "class": "fighter", "background": "soldier",
            "ability_method": "standard", "abilities": {"STR": 15, "DEX": 13, "CON": 14, "INT": 8, "WIS": 12, "CHA": 10},
-           "skills": ["Perception", "Survival"], "equipment_option": "defender", "color": "#aa3333"}
+           "skills": ["Perception", "Survival"], "equipment_option": "defender", "color": "#3366aa"}
 WIZARD = {"name": "Ilsa", "race": "elf", "subrace": "high-elf", "class": "wizard", "background": "sage",
           "ability_method": "pointbuy", "abilities": {"STR": 8, "DEX": 14, "CON": 14, "INT": 15, "WIS": 12, "CHA": 8},
           "skills": ["Investigation", "Insight"], "equipment_option": "scholar",

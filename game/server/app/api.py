@@ -425,8 +425,8 @@ async def edit_details(cid: str, body: DetailsBody, u: User = Depends(current_us
             sheet["alignment"] = body.alignment
         if body.backstory is not None:
             sheet["backstory"] = body.backstory.strip()
-        if body.color is not None:
-            sheet["color"] = body.color
+        if body.color is not None and body.color != sheet.get("color"):  # keeping an old colour is fine
+            sheet["color"] = ch.check_color(body.color)
     return await _edit_character(u, cid, fn)
 
 

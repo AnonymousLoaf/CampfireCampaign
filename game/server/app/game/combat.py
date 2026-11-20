@@ -26,7 +26,7 @@ def spell_target_for(s: dict, index: str) -> str:
     return R(s).spell_target(index)
 from ..world import battlemap as bm
 
-MONSTER_COLORS = ["#b33a3a", "#8e3b8e", "#a35a1f", "#6b6b6b", "#3b6e8e", "#7a7a2e"]
+MONSTER_COLORS = ["#b33a3a", "#8f2a2a", "#c2473a"]  # enemies are always red (players can't pick red)
 INCAPACITATING = {"Unconscious", "Paralyzed", "Stunned", "Asleep", "Charmed"}
 
 
@@ -1734,7 +1734,7 @@ def view(enc: dict, chars: dict, controls: list[str], prefer: str | None = None)
         "terrain": enc["terrain"], "props": enc.get("props", []), "difficult": enc.get("difficult", "difficult terrain"),
         "tokens": tokens + [{"id": f"npc-{i}", "name": b["name"], "kind": "npc", "character_id": None, "x": b["x"],
                              "y": b["y"], "hp": None, "hp_max": None, "hp_state": "healthy", "ac": None, "conditions": [],
-                             "speed": 30, "size": 1, "color": "#5a7d9a", "done": True}
+                             "speed": 30, "size": 1, "color": "#8a8272", "done": True}
                             for i, b in enumerate(enc.get("bystanders") or [])],
         "my_turn": bool(mine), "my_token_id": mine, "budget": budget,
         "reachable": reach, "targets": targets, "point_spells": point_spells, "outcome": enc.get("outcome"),
