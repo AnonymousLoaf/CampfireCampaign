@@ -84,6 +84,8 @@ export const TIMER_PRESETS = [
   { label: "Daily", minutes: 1440, hint: "24 hours" },
   { label: "Relaxed", minutes: 4320, hint: "3 days" },
 ];
+/** Timer value meaning "no deadline" — the server treats 0 the same way. */
+export const NO_LIMIT = 0;
 
 export function Seg<T extends string>({
   options,
@@ -128,7 +130,7 @@ export function TimerPicker({
   allowSame?: boolean;
 }) {
   const preset = TIMER_PRESETS.find((p) => p.minutes === minutes);
-  const [custom, setCustom] = useState(minutes !== null && !preset);
+  const [custom, setCustom] = useState(minutes !== null && minutes !== NO_LIMIT && !preset);
   const unit = minutes !== null && minutes % 1440 === 0 ? "days" : minutes !== null && minutes % 60 === 0 ? "hours" : "minutes";
   const [customUnit, setCustomUnit] = useState<"minutes" | "hours" | "days">(unit);
   const factor = customUnit === "days" ? 1440 : customUnit === "hours" ? 60 : 1;
@@ -161,10 +163,33 @@ export function TimerPicker({
             {p.label} <span className="muted small">{p.hint}</span>
           </button>
         ))}
-        <button type="button" className={custom ? "active" : ""} onClick={() => setCustom(true)}>
+        <button
+          type="button"
+          className={!custom && minutes === NO_LIMIT ? "active" : ""}
+          onClick={() => {
+            setCustom(false);
+            onChange(NO_LIMIT);
+          }}
+          title="No deadline"
+        >
+          No limit
+        </button>
+        <button
+          type="button"
+          className={custom ? "active" : ""}
+          onClick={() => {
+            setCustom(true);
+            if (minutes === null || minutes === NO_LIMIT) onChange(60);
+          }}
+        >
           Custom
         </button>
       </div>
+      {!custom && minutes === NO_LIMIT && (
+        <div className="muted small hint">
+          No deadline — the game waits until everyone has acted. The host can still nudge players or move things along.
+        </div>
+      )}
       {custom && (
         <div className="row gap center hint">
           <input

@@ -113,8 +113,8 @@ Item = {id, key, name, qty, equipped, equippable: bool, usable: bool, category,
   combat_mode: "side"|"classic" ("side"),
   narration_length: "short"|"medium"|"long" ("medium"),
   content_limits: str (""),
-  round_timer_minutes: 5..7200 (1440),
-  combat_timer_minutes: 5..7200 | null (null = same as round timer),
+  round_timer_minutes: 0 | 5..7200 (1440) (0 = no limit: phases open with no deadline),
+  combat_timer_minutes: 0 | 5..7200 | null (null = same as round timer, 0 = no limit),
   timeout_policy: "ai"|"skip"|"pause" ("ai"),
   input_mode: "individual"|"single" ("individual"),   // single = one table speaker acts for the whole party
   speaker_id: user_id|null (null = host),              // who types in single mode
