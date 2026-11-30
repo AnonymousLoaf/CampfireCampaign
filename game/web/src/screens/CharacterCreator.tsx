@@ -1,3 +1,4 @@
+import { reservedColor } from "../components/game/EditDetails";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import {
@@ -21,7 +22,8 @@ import { abilityKey, skillKey } from "../rules/glossary";
 const STEPS = ["Race", "Class", "Background", "Abilities", "Skills", "Equipment", "Spells", "Details", "Review"] as const;
 type Step = (typeof STEPS)[number];
 
-const COLORS = ["#c0392b", "#d68910", "#b7950b", "#229954", "#17a589", "#2e86c1", "#6c3483", "#a93226", "#7f8c8d", "#ca6f1e"];
+// Red is kept for enemies and greys for NPCs, so players' tokens never look like either.
+const COLORS = ["#d68910", "#b7950b", "#229954", "#17a589", "#2e86c1", "#6c3483", "#c2185b", "#5b8fd1", "#ca6f1e", "#8e44ad"];
 
 const BASE: AbilityMap = { STR: 8, DEX: 8, CON: 8, INT: 8, WIS: 8, CHA: 8 };
 
@@ -928,6 +930,7 @@ export default function CharacterCreator({ onDone, onCancel }: { onDone: () => v
                   ))}
                   <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
                 </div>
+                {reservedColor(color) && <div className="small error-text">{reservedColor(color)}</div>}
               </div>
               <label>
                 Backstory <span className="muted small">(the DM reads this)</span>
@@ -1031,7 +1034,7 @@ export default function CharacterCreator({ onDone, onCancel }: { onDone: () => v
         </button>
         <span className="muted small">{err}</span>
         {step === "Review" ? (
-          <button className="btn primary" disabled={creating || steps.some((s) => valid(s))} onClick={() => void create()}>
+          <button className="btn primary" disabled={creating || steps.some((s) => valid(s)) || !!reservedColor(color)} onClick={() => void create()}>
             {creating ? "Creating…" : "Create character"}
           </button>
         ) : (

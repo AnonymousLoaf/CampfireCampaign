@@ -21,6 +21,35 @@ class RulesError(ValueError):
     """A request that breaks the rules (shown to the player)."""
 
 
+# Token colours players can't pick: red is for enemies, grey/stone for NPCs.
+ENEMY_COLOR = "#b33a3a"
+NPC_COLOR = "#8a8272"
+
+
+def reserved_color(hex_color: str) -> str | None:
+    """Why a player can't use this token colour (it's an enemy's red or an NPC's grey), else None."""
+    import colorsys
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hue, light, sat = colorsys.rgb_to_hls(r, g, b)
+    hue *= 360
+    if sat < 0.2 or light < 0.12 or light > 0.92:
+        return "greys are kept for NPCs; pick a colour"
+    if (hue <= 15 or hue >= 345) and sat >= 0.3:
+        return "red is kept for enemies; pick another colour"
+    return None
+
+
+def check_color(hex_color: str | None) -> str:
+    c = hex_color or "#c9a227"
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+        raise RulesError("token colour must look like #a1b2c3")
+    why = reserved_color(c)
+    if why:
+        raise RulesError(f"that token colour is taken: {why}")
+    return c
+
+
 def mod(score: int) -> int:
     return (score - 10) // 2
 
@@ -772,7 +801,7 @@ def create(payload: dict, roll_sets: list | None = None, starting_level: int = 1
         "class": cls["index"], "subclass": None, "background": bg["index"],
         "alignment": payload.get("alignment") or "True Neutral",
         "backstory": (payload.get("backstory") or "")[:4000],
-        "color": payload.get("color") or "#c9a227",
+        "color": check_color(payload.get("color")),
         "level": 1, "xp": 0, "level_target": 1, "abilities": scores, "base_abilities": {a: int(abilities[a]) for a in ABILITIES},
         "bonus_abilities": bonus, "background_asi": payload.get("background_asi") if ruleset == "2024" else None,
         "ancestry": ancestry, "feats": feats, "masteries": masteries, "exhaustion": 0,

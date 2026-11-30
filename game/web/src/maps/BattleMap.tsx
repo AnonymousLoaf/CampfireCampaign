@@ -970,6 +970,29 @@ function portraitImage(url: string, onLoad: () => void): HTMLImageElement {
   return e.img;
 }
 
+/** A token's outline, so kinds tell apart at a glance: players round, enemies a diamond, NPCs a rounded square. */
+function tokenShape(ctx: CanvasRenderingContext2D, kind: string, cx: number, cy: number, r: number) {
+  if (kind === "monster") {
+    const d = r * 1.18;
+    ctx.moveTo(cx, cy - d);
+    ctx.lineTo(cx + d, cy);
+    ctx.lineTo(cx, cy + d);
+    ctx.lineTo(cx - d, cy);
+    ctx.closePath();
+  } else if (kind === "npc") {
+    const h = r * 0.9;
+    const k = r * 0.35;
+    ctx.moveTo(cx - h + k, cy - h);
+    ctx.arcTo(cx + h, cy - h, cx + h, cy + h, k);
+    ctx.arcTo(cx + h, cy + h, cx - h, cy + h, k);
+    ctx.arcTo(cx - h, cy + h, cx - h, cy - h, k);
+    ctx.arcTo(cx - h, cy - h, cx + h, cy - h, k);
+    ctx.closePath();
+  } else {
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  }
+}
+
 function drawToken(
   ctx: CanvasRenderingContext2D,
   t: Token,
@@ -1024,26 +1047,26 @@ function drawToken(
   ctx.globalAlpha = dead ? 0.35 : down ? 0.6 : 1;
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.beginPath();
-  ctx.arc(cx + 1.5, cy + 2, r, 0, Math.PI * 2);
+  tokenShape(ctx, t.kind, cx + 1.5, cy + 2, r);
   ctx.fill();
   ctx.fillStyle = down || dead ? "#666" : t.color || (t.kind === "pc" ? "#2e86c1" : "#8e2b2b");
   ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  tokenShape(ctx, t.kind, cx, cy, r);
   ctx.fill();
   const showPortrait = !!portrait && portrait.complete && portrait.naturalWidth > 0;
   if (showPortrait) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
+    tokenShape(ctx, t.kind, cx, cy, r - 1);
     ctx.clip();
     if (down || dead) ctx.filter = "grayscale(1)";
     ctx.drawImage(portrait!, cx - r, cy - r, r * 2, r * 2);
     ctx.restore();
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    tokenShape(ctx, t.kind, cx, cy, r);
   }
   ctx.lineWidth = t.kind === "monster" ? 2.5 : 2;
-  ctx.strokeStyle = t.kind === "monster" ? "#2a0b0b" : t.color || "#f3e7c9";
+  ctx.strokeStyle = t.kind === "monster" ? "#2a0b0b" : t.kind === "npc" ? "#e6dcc6" : t.color || "#f3e7c9";
   if (t.kind === "pc" && !showPortrait) ctx.strokeStyle = "#f3e7c9";
   if (t.hp_state === "bloodied") ctx.strokeStyle = "#ff4d3d";
   ctx.stroke();

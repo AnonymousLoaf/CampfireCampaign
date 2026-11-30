@@ -41,6 +41,7 @@ ENUMS = {
 }
 RANGES = {"starting_level": (1, 10), "max_players": (1, 6), "sell_rate": (0.1, 1.0),
           "round_timer_minutes": (5, 7200), "combat_timer_minutes": (5, 7200), "live_timer_minutes": (1, 60)}
+NO_LIMIT = 0  # round/combat timer value meaning "no deadline: the phase waits until everyone acts"
 LIVE_EDITABLE = {"round_timer_minutes", "combat_timer_minutes", "live", "live_timer_minutes", "input_mode", "speaker_id",
                  "timeout_policy", "rolls", "combat_mode", "narration_length", "dm_engine", "dm_model",
                  "discord_webhook", "content_limits", "ai_art", "voices"}
@@ -83,6 +84,9 @@ def clean_settings(raw: dict, base: dict | None = None, only: set | None = None)
                 v = type(lo)(v)
             except (TypeError, ValueError):
                 raise RulesError(f"invalid value for {k}")
+            if v == NO_LIMIT and k in ("round_timer_minutes", "combat_timer_minutes"):
+                out[k] = v
+                continue
             if not lo <= v <= hi:
                 raise RulesError(f"{k} must be between {lo} and {hi}")
         elif k in ("live", "ai_art", "voices"):
@@ -248,18 +252,27 @@ class Ctx:
         return out
 
     # ── phases ──
-    def timer_minutes(self, ptype: str) -> int:
+    def timer_minutes(self, ptype: str) -> int | None:
+        """Minutes this phase type gets, or None when the host chose no limit."""
         st = self.settings
         if st.get("live"):
             return int(st.get("live_timer_minutes") or 5)
-        if ptype == "combat" and st.get("combat_timer_minutes"):
-            return int(st["combat_timer_minutes"])
-        return int(st.get("round_timer_minutes") or 1440)
+        combat = st.get("combat_timer_minutes")
+        m = combat if ptype == "combat" and combat is not None else st.get("round_timer_minutes")
+        if m is None:
+            m = 1440
+        return None if int(m) == NO_LIMIT else int(m)
+
+    def _deadline_from(self, start: datetime, ptype: str) -> datetime | None:
+        if ptype in ("dm", "lobby", "ended"):
+            return None
+        m = self.timer_minutes(ptype)
+        return None if m is None else start + timedelta(minutes=m)
 
     def open_phase(self, ptype: str, prompt: str | None = None, **extra) -> dict:
         pid = self.phase.get("id", 0) + 1
         opened = now()
-        deadline = None if ptype in ("dm", "lobby", "ended") else opened + timedelta(minutes=self.timer_minutes(ptype))
+        deadline = self._deadline_from(opened, ptype)
         self.state["phase"] = {"id": pid, "type": ptype, "prompt": prompt, "opened_at": iso(opened),
                                "deadline": iso(deadline), "submissions": {}, "ready": [], "pending_rolls": [],
                                "error": None, **extra}
@@ -268,7 +281,7 @@ class Ctx:
     def reset_deadline(self) -> None:
         if self.phase.get("type") in ("dm", "lobby", "ended"):
             return
-        self.phase["deadline"] = iso(now() + timedelta(minutes=self.timer_minutes(self.phase["type"])))
+        self.phase["deadline"] = iso(self._deadline_from(now(), self.phase["type"]))
 
     def waiting_on(self) -> list[str]:
         p = self.phase

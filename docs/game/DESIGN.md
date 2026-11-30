@@ -85,6 +85,7 @@ Host picks a **round timer** per game, with presets matching how the group plays
 - **Daily** — 24 hours
 - **Relaxed** — 3 days
 - **Custom** — anything from 5 minutes to 5 days
+- **No limit** — no deadline; the phase waits until everyone has acted (the host can still nudge or force-resolve). A live session still uses the live timer.
 
 An optional, separate **combat timer** (combat turns are small, so groups often want them shorter). A round resolves early the moment everyone has acted, so a group online together never waits for the timer.
 
